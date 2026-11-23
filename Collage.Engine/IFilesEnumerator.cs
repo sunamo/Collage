@@ -1,7 +1,6 @@
-namespace Collage.Engine
+namespace Collage.Engine;
+
+public interface IFilesEnumerator
 {
-    public interface IFilesEnumerator
-    {
-        string GetNextFileName();
-    }
+    string GetNextFileName();
 }

@@ -1,27 +1,26 @@
-namespace Collage.Engine
+namespace Collage.Engine;
+
+using SunamoExceptions;
+using System;
+using System.Collections.Generic;
+using System.IO;
+public class RandomFilesEnumerator : IFilesEnumerator
 {
-    using SunamoExceptions;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    public class RandomFilesEnumerator : IFilesEnumerator
-    {
 static Type type = typeof(RandomFilesEnumerator);
-        private readonly List<FileInfo> filesList;
-        private readonly IRandomGenerator randomGenerator;
-        public RandomFilesEnumerator(List<FileInfo> filesList)
+    private readonly List<FileInfo> filesList;
+    private readonly IRandomGenerator randomGenerator;
+    public RandomFilesEnumerator(List<FileInfo> filesList)
+    {
+        if (filesList == null)
         {
-            if (filesList == null)
-            {
-                ThrowEx.IsNull("filesList");
-            }
-            
-            this.filesList = filesList;
-            this.randomGenerator = new RandomGenerator();
+            ThrowEx.IsNull("filesList");
         }
-        public string GetNextFileName()
-        {
-            return this.filesList[this.randomGenerator.Next(0, this.filesList.Count)].FullName;
-        }
+        
+        this.filesList = filesList;
+        this.randomGenerator = new RandomGenerator();
+    }
+    public string GetNextFileName()
+    {
+        return this.filesList[this.randomGenerator.Next(0, this.filesList.Count)].FullName;
     }
 }

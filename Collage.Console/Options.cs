@@ -143,7 +143,7 @@ using System.Linq;
 using NDesk.Options;
 #endif
 
-namespace NDesk.Options {
+namespace NDesk.Options;
 
 	public class OptionValueCollection : IList, IList<string> {
 
@@ -1099,5 +1099,4 @@ namespace NDesk.Options {
 			return sep;
 		}
 	}
-}
 

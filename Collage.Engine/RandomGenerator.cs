@@ -1,19 +1,18 @@
-namespace Collage.Engine
+namespace Collage.Engine;
+
+using System;
+
+public class RandomGenerator : IRandomGenerator
 {
-    using System;
+    private readonly Random random;
 
-    public class RandomGenerator : IRandomGenerator
+    public RandomGenerator()
     {
-        private readonly Random random;
+        this.random = new Random();
+    }
 
-        public RandomGenerator()
-        {
-            this.random = new Random();
-        }
-
-        public int Next(int min, int max)
-        {
-            return this.random.Next(min, max);
-        }
+    public int Next(int min, int max)
+    {
+        return this.random.Next(min, max);
     }
 }
