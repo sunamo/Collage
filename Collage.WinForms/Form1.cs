@@ -4,140 +4,139 @@ using System.ComponentModel;
 using System.Windows.Forms;
 using Collage.Engine;
 
-namespace Collage
+namespace Collage;
+
+using System.IO;
+using System.Linq;
+
+public partial class Form1 : Form
 {
-    using System.IO;
-    using System.Linq;
+    private readonly List<FileInfo> imagesList = new List<FileInfo>();
+    private string outputDirectory = "";
 
-    public partial class Form1 : Form
+    private CollageGenerator collage;
+
+    public Form1()
     {
-        private readonly List<FileInfo> imagesList = new List<FileInfo>();
-        private string outputDirectory = "";
+        InitializeComponent();
+    }
 
-        private CollageGenerator collage;
+    private void bntChooseDir_Click(object sender, EventArgs e)
+    {
+        openFileDialog1.ShowDialog();
+        imagesList.AddRange(openFileDialog1.FileNames.Select(name => new FileInfo(name)));
+        ShowInformation(string.Format("Number of images selected {0}.", imagesList.Count));
+        
+        btnCollage.Enabled = imagesList.Count > 0;
+    }
 
-        public Form1()
+    private void btnSelectOutputDir_Click(object sender, EventArgs e)
+    {
+        this.folderBrowserDialog1.ShowDialog();
+        this.outputDirectory = folderBrowserDialog1.SelectedPath;
+        ShowInformation(string.Format("Selected output path: {0}.", this.outputDirectory));
+    }
+
+    private void btnCollage_Click(object sender, EventArgs e)
+    {
+        if (imagesList == null || imagesList.Count == 0)
         {
-            InitializeComponent();
+            ShowInformation("No images selected.");
+            return;
         }
 
-        private void bntChooseDir_Click(object sender, EventArgs e)
-        {
-            openFileDialog1.ShowDialog();
-            imagesList.AddRange(openFileDialog1.FileNames.Select(name => new FileInfo(name)));
-            ShowInformation(string.Format("Number of images selected {0}.", imagesList.Count));
-            
-            btnCollage.Enabled = imagesList.Count > 0;
-        }
+        ShowInformation("Work in progress...");
+        DisableControls();
 
-        private void btnSelectOutputDir_Click(object sender, EventArgs e)
-        {
-            this.folderBrowserDialog1.ShowDialog();
-            this.outputDirectory = folderBrowserDialog1.SelectedPath;
-            ShowInformation(string.Format("Selected output path: {0}.", this.outputDirectory));
-        }
-
-        private void btnCollage_Click(object sender, EventArgs e)
-        {
-            if (imagesList == null || imagesList.Count == 0)
-            {
-                ShowInformation("No images selected.");
-                return;
-            }
-
-            ShowInformation("Work in progress...");
-            DisableControls();
-
-            var settings =
-                new CollageSettings(
-                    new CollageDimensionSettings
+        var settings =
+            new CollageSettings(
+                new CollageDimensionSettings
+                    {
+                        NumberOfColumns = Convert.ToInt32(nudColumns.Value),
+                        NumberOfRows = Convert.ToInt32(nudRows.Value),
+                        TileHeight = Convert.ToInt32(nudItemHeight.Value),
+                        TileWidth = Convert.ToInt32(nudItemWidth.Value),
+                        TileScalePercent = new Percentage(Convert.ToInt32(nudScalePercent.Value))
+                    },
+                    new AdditionalCollageSettings
                         {
-                            NumberOfColumns = Convert.ToInt32(nudColumns.Value),
-                            NumberOfRows = Convert.ToInt32(nudRows.Value),
-                            TileHeight = Convert.ToInt32(nudItemHeight.Value),
-                            TileWidth = Convert.ToInt32(nudItemWidth.Value),
-                            TileScalePercent = new Percentage(Convert.ToInt32(nudScalePercent.Value))
-                        },
-                        new AdditionalCollageSettings
-                            {
-                                RotateAndFlipRandomly = cbRotateAndFlip.Checked,
-                                CutTileRandomly = cbCutRandomly.Checked
-                            }, 
-                        imagesList,
-                        new DirectoryInfo(folderBrowserDialog1.SelectedPath)
-                    );
+                            RotateAndFlipRandomly = cbRotateAndFlip.Checked,
+                            CutTileRandomly = cbCutRandomly.Checked
+                        }, 
+                    imagesList,
+                    new DirectoryInfo(folderBrowserDialog1.SelectedPath)
+                );
 
-            CreateCollage(settings);
-        }
+        CreateCollage(settings);
+    }
 
-        private void ShowInformation(string message)
+    private void ShowInformation(string message)
+    {
+        listBox1.Items.Add(message);
+    }
+
+    private void btnCancel_Click(object sender, EventArgs e)
+    {
+        collage.CancelAsync();
+        EnableControls();
+        progressBar1.Value = 0;
+    }
+
+    private void DisableControls()
+    {
+        btnChooseFiles.Enabled = false;
+        btnSelectOutputDir.Enabled = false;
+        btnCollage.Enabled = false;
+        nudColumns.Enabled = false;
+        nudItemHeight.Enabled = false;
+        nudItemWidth.Enabled = false;
+        nudRows.Enabled = false;
+        nudScalePercent.Enabled = false;
+        cbRotateAndFlip.Enabled = false;
+
+        btnCancel.Enabled = true;
+    }
+
+    private void EnableControls()
+    {
+        btnChooseFiles.Enabled = true;
+        btnSelectOutputDir.Enabled = true;
+        btnCollage.Enabled = true;
+        nudColumns.Enabled = true;
+        nudItemHeight.Enabled = true;
+        nudItemWidth.Enabled = true;
+        nudRows.Enabled = true;
+        nudScalePercent.Enabled = true;
+        cbRotateAndFlip.Enabled = true;
+
+        btnCancel.Enabled = false;
+    }
+
+    private void CreateCollage(CollageSettings settings)
+    {
+        this.collage = new CollageGenerator(settings);
+        
+        collage.CreateCompleted += this.collage_CreateCompleted;
+        collage.CreateProgressChanged += this.collage_CreateProgressChanged;
+
+        collage.CreateAsync();
+    }
+
+    void collage_CreateProgressChanged(object sender, ProgressChangedEventArgs e)
+    {
+        progressBar1.Value = e.ProgressPercentage;
+    }
+
+    void collage_CreateCompleted(object sender, AsyncCompletedEventArgs e)
+    {
+        this.ShowInformation(e.Cancelled ? "Cancelled" : "Done");
+
+        if (e.UserState != null)
         {
-            listBox1.Items.Add(message);
+            ShowInformation(e.UserState.ToString());
         }
-
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            collage.CancelAsync();
-            EnableControls();
-            progressBar1.Value = 0;
-        }
-
-        private void DisableControls()
-        {
-            btnChooseFiles.Enabled = false;
-            btnSelectOutputDir.Enabled = false;
-            btnCollage.Enabled = false;
-            nudColumns.Enabled = false;
-            nudItemHeight.Enabled = false;
-            nudItemWidth.Enabled = false;
-            nudRows.Enabled = false;
-            nudScalePercent.Enabled = false;
-            cbRotateAndFlip.Enabled = false;
-
-            btnCancel.Enabled = true;
-        }
-
-        private void EnableControls()
-        {
-            btnChooseFiles.Enabled = true;
-            btnSelectOutputDir.Enabled = true;
-            btnCollage.Enabled = true;
-            nudColumns.Enabled = true;
-            nudItemHeight.Enabled = true;
-            nudItemWidth.Enabled = true;
-            nudRows.Enabled = true;
-            nudScalePercent.Enabled = true;
-            cbRotateAndFlip.Enabled = true;
-
-            btnCancel.Enabled = false;
-        }
-
-        private void CreateCollage(CollageSettings settings)
-        {
-            this.collage = new CollageGenerator(settings);
             
-            collage.CreateCompleted += this.collage_CreateCompleted;
-            collage.CreateProgressChanged += this.collage_CreateProgressChanged;
-
-            collage.CreateAsync();
-        }
-
-        void collage_CreateProgressChanged(object sender, ProgressChangedEventArgs e)
-        {
-            progressBar1.Value = e.ProgressPercentage;
-        }
-
-        void collage_CreateCompleted(object sender, AsyncCompletedEventArgs e)
-        {
-            this.ShowInformation(e.Cancelled ? "Cancelled" : "Done");
-
-            if (e.UserState != null)
-            {
-                ShowInformation(e.UserState.ToString());
-            }
-                
-            progressBar1.Value = 0;
-            EnableControls();
-        }
+        progressBar1.Value = 0;
+        EnableControls();
     }
 }

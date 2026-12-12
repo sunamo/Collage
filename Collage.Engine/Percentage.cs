@@ -1,45 +1,44 @@
-namespace Collage.Engine
+namespace Collage.Engine;
+
+using SunamoExceptions;
+using System;
+public class Percentage
 {
-    using SunamoExceptions;
-    using System;
-    public class Percentage
-    {
 static Type type = typeof(Percentage);
-        private int value;
-        public int Value
+    private int value;
+    public int Value
+    {
+        get
         {
-            get
-            {
-                return this.value;
-            }
-            set
-            {
-                this.ValidateValue(value);
-                this.value = value;
-            }
+            return this.value;
         }
-        public Percentage(int value)
+        set
         {
             this.ValidateValue(value);
-            this.Value = value;
+            this.value = value;
         }
-        public float ValueAsFloat
+    }
+    public Percentage(int value)
+    {
+        this.ValidateValue(value);
+        this.Value = value;
+    }
+    public float ValueAsFloat
+    {
+        get
         {
-            get
-            {
-                return this.Value / 100f;
-            }
+            return this.Value / 100f;
         }
-        private void ValidateValue(int value)
+    }
+    private void ValidateValue(int value)
+    {
+        if (value < 0)
         {
-            if (value < 0)
-            {
-                ThrowEx.ArgumentOutOfRangeException("value", "Value must be greater or equal 0");
-            }
-            if (value > 100)
-            {
-                ThrowEx.ArgumentOutOfRangeException("value", "Value must be less or equal 100");
-            }
+            ThrowEx.ArgumentOutOfRangeException("value", "Value must be greater or equal 0");
+        }
+        if (value > 100)
+        {
+            ThrowEx.ArgumentOutOfRangeException("value", "Value must be less or equal 100");
         }
     }
 }

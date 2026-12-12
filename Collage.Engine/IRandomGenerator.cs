@@ -1,7 +1,6 @@
-namespace Collage.Engine
+namespace Collage.Engine;
+
+public interface IRandomGenerator
 {
-    public interface IRandomGenerator
-    {
-        int Next(int min, int max);
-    }
+    int Next(int min, int max);
 }
